@@ -1,1 +1,45 @@
 # Ai-Architecture-
+
+**Atlas — Engineering Copilot for the Voice Agent Console / VICIdial bridge.**
+
+Deterministic-first troubleshooting assistant: playbook matching + Postgres full-text RAG,
+compliance guardrails, incident tracking, evals, and LLMOps telemetry. LLM optional —
+a deterministic engine answers without any API key.
+
+Originally shipped as `comprehensive-ai-software-architect.zip`; the source tree in this
+repository is the audited and patched version (see `AUDIT.md`).
+
+## Quick start
+
+```bash
+npm install
+cp .env.example .env         # set DATABASE_URL and ADMIN_PASSWORD
+npx drizzle-kit generate     # creates drizzle/0000_init.sql (already included)
+# apply drizzle/0000_init.sql to your database (or use drizzle-kit push)
+npm run build
+npm start
+```
+
+## Authentication (added after security audit)
+
+Pick one mode in `.env`:
+
+| Mode | Env | Behavior |
+|---|---|---|
+| **Password** (recommended) | `ADMIN_PASSWORD=<15+ chars>` | Login form / `POST /api/auth/login`; 7-day HttpOnly session cookie or `Authorization: Bearer` token; 5 failed attempts → 60 s lockout |
+| **Open** (local dev only) | `AUTH_DISABLED=true` | No authentication — never on a shared host |
+| **Unconfigured** (default) | neither | All data routes **fail closed** with 503 until you set one of the above |
+
+Public routes: `/api/health`, `/api/auth/status`, `/api/auth/login`, `/api/auth/logout`.
+Everything else under `/api/*` requires a session. Set `TRUST_PROXY=true` only when a
+trusted reverse proxy overwrites `X-Forwarded-For` (enables per-client login rate limits).
+
+## Scripts
+
+```bash
+npm run dev        # development server
+npm run build      # production build (requires DATABASE_URL to be set)
+npm run start      # production server
+npm run lint       # eslint
+npm run typecheck  # tsc --noEmit
+```
