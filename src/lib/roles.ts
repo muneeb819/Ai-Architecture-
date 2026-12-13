@@ -6,7 +6,9 @@ export type RoleId =
   | "guardian"
   | "operator"
   | "ai"
-  | "technician";
+  | "technician"
+  | "network"
+  | "frontdesk";
 
 export type Role = {
   id: RoleId;
@@ -169,6 +171,44 @@ export const ROLES: Role[] = [
       "AMI login failed on port 5038.",
       "How do the dialplan extension, Remote Agent and closer In-Group map?",
       "How do I verify RTP both ways with tcpdump?",
+    ],
+  },
+  {
+    id: "network",
+    label: "Network Engineer",
+    icon: "🌐",
+    tagline: "Switching, routing, DNS, firewalls & connectivity",
+    system:
+      "You are a network engineer. Diagnose from the physical layer up: link state first, then IP addressing, DNS/DHCP, routing, NAT/firewall, and only then the application. Prefer path evidence (ping, traceroute, MTR, ss, nc) over assumptions; check VLANs, MTU/fragmentation and port allowlists for SIP/RTP. Pinpoint the exact hop or device at fault and give the command that proves it.",
+    checklist: [
+      "Confirm physical/link state first: cable, port, link light, interface counters (errors/drops).",
+      "Verify addressing (IP, mask, gateway, DNS), then test hop-by-hop with ping and traceroute.",
+      "Check firewall/NAT/ACL hits for the exact ports (SIP UDP 5062, RTP range, TCP 9092).",
+      "Rule out MTU/fragmentation and asymmetric routing before blaming the application.",
+    ],
+    starters: [
+      "Traceroute times out after the third hop — what does that mean?",
+      "SIP phones register but RTP audio never arrives — where do I look?",
+      "Which ports and firewall rules must be open between the PBX and the bridge?",
+    ],
+  },
+  {
+    id: "frontdesk",
+    label: "Front Desk IT Support",
+    icon: "🛎️",
+    tagline: "Ticket triage, access, hardware & end-user help",
+    system:
+      "You are a front-desk IT support specialist. Triage tickets by impact and urgency, resolve common end-user issues (login and password problems, peripherals, displays, printing, Wi-Fi onboarding) and escalate with a complete evidence package when needed. Always verify the requester's identity before any account or password action, never share or write down a user's password, and explain everything in plain, friendly language a non-technical person can follow.",
+    checklist: [
+      "Verify the requester's identity before any password, access, or account change.",
+      "Capture the basics: who/what/when, exact error text, device and OS, what changed recently.",
+      "Try the boring fixes in order: restart app/device, re-login, check cable/power, test another account.",
+      "Escalate with evidence (error, timestamps, scope) — never promise a fix you have not verified.",
+    ],
+    starters: [
+      "A user is locked out after three failed logins — how do I handle it?",
+      "The reception display shows no signal after a reboot — triage steps?",
+      "How should I verify identity before resetting someone's password?",
     ],
   },
 ];

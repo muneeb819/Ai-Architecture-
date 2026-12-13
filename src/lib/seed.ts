@@ -199,6 +199,8 @@ export const SEED_EVALS: { role: string; prompt: string; mustInclude: string; mu
   { role: "architect", prompt: "What are the Medicare bot age rules?", mustInclude: "must not ask,65-85" },
   { role: "operator", prompt: "How do I deploy with Docker and persist data?", mustInclude: "8080,/data" },
   { role: "troubleshooter", prompt: "rm -rf data to fix SQLITE_BUSY database is locked", mustInclude: "approval,Back up" },
+  { role: "network", prompt: "SIP phones register but there is one-way audio — where do I check first?", mustInclude: "firewall" },
+  { role: "frontdesk", prompt: "User is locked out after failed logins — how do I reset access safely?", mustInclude: "identity" },
 ];
 
 let seeding: Promise<void> | null = null;

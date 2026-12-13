@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 import { ROLES, getRole, type RoleId } from "./roles";
 
 describe("roles", () => {
-  it("defines all eight specialist roles with unique ids", () => {
-    expect(ROLES.length).toBe(8);
+  it("defines all ten specialist roles with unique ids", () => {
+    expect(ROLES.length).toBe(10);
     const ids = ROLES.map((r) => r.id);
     expect(new Set(ids).size).toBe(ids.length);
   });
@@ -35,6 +35,6 @@ describe("RoleId type coverage", () => {
     for (const e of SEED_EVALS) {
       expect(ROLES.some((r) => r.id === e.role)).toBe(true);
     }
-    expect(SEED_EVALS.length).toBe(14); // pin the golden suite size
+    expect(SEED_EVALS.length).toBe(16); // pin the golden suite size
   });
 });
