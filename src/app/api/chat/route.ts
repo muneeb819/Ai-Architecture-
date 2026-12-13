@@ -15,8 +15,14 @@ export async function GET(req: Request) {
   await ensureSeed();
   const id = Number(new URL(req.url).searchParams.get("conversationId"));
   if (id) {
-    const rows = await db.select().from(messages).where(eq(messages.conversationId, id)).orderBy(asc(messages.id));
-    return Response.json({ messages: rows });
+    // Newest 500 first, then reversed to ascending — bounds growth of long sessions.
+    const rows = await db
+      .select()
+      .from(messages)
+      .where(eq(messages.conversationId, id))
+      .orderBy(desc(messages.id))
+      .limit(500);
+    return Response.json({ messages: rows.reverse() });
   }
   const rows = await db.select().from(conversations).orderBy(desc(conversations.id)).limit(40);
   return Response.json({ conversations: rows });
@@ -38,8 +44,16 @@ export async function POST(req: Request) {
     if (!c) convId = 0;
   }
 
+  // Recent 100 messages (ascending) — the LLM prompt uses only the last 6 anyway.
   const history = convId
-    ? await db.select().from(messages).where(eq(messages.conversationId, convId)).orderBy(asc(messages.id))
+    ? (
+        await db
+          .select()
+          .from(messages)
+          .where(eq(messages.conversationId, convId))
+          .orderBy(desc(messages.id))
+          .limit(100)
+      ).reverse()
     : [];
 
   const result = await answer({

@@ -43,6 +43,7 @@ export async function POST(req: Request) {
     await audit("eval.case.add", `#${row.id}`);
     return Response.json({ case: row }, { status: 201 });
   }
+  if (b.action !== "run") return bad("action must be 'run' or 'add'");
 
   // run the full suite
   const useLlm = b.useLlm === true && llmConfigured();
@@ -60,6 +61,7 @@ export async function POST(req: Request) {
     const r = await answer({ roleId: c.role, message: c.prompt, forceDeterministic: !useLlm });
     await logCall("eval", c.role, r);
     if (r.engine === "llm") engineSeen = "llm";
+    else if (r.engine === "llm-fallback" && engineSeen === "deterministic") engineSeen = "llm-fallback";
     const hay = r.text.toLowerCase();
     const missing = split(c.mustInclude).filter((s) => !hay.includes(s));
     const forbidden = split(c.mustNotInclude).filter((s) => hay.includes(s));

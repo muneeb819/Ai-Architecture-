@@ -7,10 +7,29 @@ import { guardAuth } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 
+/** Opt-in retention: LOG_RETENTION_ROWS=5000 keeps only the newest N rows per log table. */
+async function pruneLogs() {
+  const keep = Number(process.env.LOG_RETENTION_ROWS || 0);
+  if (!Number.isFinite(keep) || keep <= 0) return;
+  try {
+    // Keep the newest `keep` rows: delete everything strictly older than
+    // the Nth-newest id. Tables with <= keep rows are untouched (min = oldest).
+    await db.execute(
+      sql`delete from llm_logs where id < (select min(id) from (select id from llm_logs order by id desc limit ${keep}) t)`,
+    );
+    await db.execute(
+      sql`delete from audit_logs where id < (select min(id) from (select id from audit_logs order by id desc limit ${keep}) t)`,
+    );
+  } catch {
+    /* retention must never break the metrics view */
+  }
+}
+
 export async function GET(req: Request) {
   const denied = await guardAuth(req);
   if (denied) return denied;
   await ensureSeed();
+  await pruneLogs();
   const totals = await db.execute(sql`
     select count(*)::int as calls,
       coalesce(sum(input_tokens),0)::int as input_tokens,

@@ -17,12 +17,7 @@ type Incident = {
 };
 
 const STATUSES = ["open", "investigating", "mitigated", "resolved"];
-const sevColor: Record<string, string> = {
-  critical: "bg-rose-500/20 text-rose-300",
-  high: "bg-orange-500/20 text-orange-300",
-  medium: "bg-amber-500/20 text-amber-300",
-  low: "bg-sky-500/20 text-sky-300",
-};
+import { sevColor } from "@/lib/severity";
 
 export default function IncidentsPage() {
   const [list, setList] = useState<Incident[]>([]);

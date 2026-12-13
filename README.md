@@ -38,8 +38,20 @@ trusted reverse proxy overwrites `X-Forwarded-For` (enables per-client login rat
 
 ```bash
 npm run dev        # development server
-npm run build      # production build (requires DATABASE_URL to be set)
+npm run build      # production build (works with or without DATABASE_URL)
 npm run start      # production server
 npm run lint       # eslint
 npm run typecheck  # tsc --noEmit
+npm test           # vitest unit tests (51 tests)
 ```
+
+CI runs lint + typecheck + test + build on every push/PR (`.github/workflows/ci.yml`).
+
+## Known limitations (documented, by design)
+
+- **Single shared password** — no per-user accounts or RBAC; `audit_logs` records actions but not *who*. Add real identity before team use.
+- **Login lockout is one shared bucket** unless `TRUST_PROXY=true` (per-client), and it is in-memory (per process). Behind a proxy, set `TRUST_PROXY=true` only when the proxy *overwrites* `X-Forwarded-For`.
+- **Session cookie gets `Secure` automatically on HTTPS** (`x-forwarded-proto: https`); plain-HTTP LAN deployments run without it by design.
+- **Secret redaction is heuristic** (`sk-…`, AWS `AKIA…`, JWTs, 40-hex, `NAME=value`) — a warning layer, not a guarantee. Rotate anything that ever looked like a secret.
+- **Log retention is opt-in** via `LOG_RETENTION_ROWS` (rows kept in `llm_logs`/`audit_logs`); unset = keep forever.
+- **Seeding re-populates a table you have emptied** (by design: per-table empty checks make crashed seeds self-healing).

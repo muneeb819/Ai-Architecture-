@@ -7,7 +7,9 @@ import {
   text,
   timestamp,
   boolean,
+  index,
 } from "drizzle-orm/pg-core";
+import { sql } from "drizzle-orm";
 
 export const kbDocuments = pgTable("kb_documents", {
   id: serial("id").primaryKey(),
@@ -17,16 +19,27 @@ export const kbDocuments = pgTable("kb_documents", {
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
-export const kbChunks = pgTable("kb_chunks", {
-  id: serial("id").primaryKey(),
-  documentId: integer("document_id")
-    .notNull()
-    .references(() => kbDocuments.id, { onDelete: "cascade" }),
-  ordinal: integer("ordinal").notNull(),
-  heading: text("heading").notNull().default(""),
-  content: text("content").notNull(),
-  tokens: integer("tokens").notNull().default(0),
-});
+export const kbChunks = pgTable(
+  "kb_chunks",
+  {
+    id: serial("id").primaryKey(),
+    documentId: integer("document_id")
+      .notNull()
+      .references(() => kbDocuments.id, { onDelete: "cascade" }),
+    ordinal: integer("ordinal").notNull(),
+    heading: text("heading").notNull().default(""),
+    content: text("content").notNull(),
+    tokens: integer("tokens").notNull().default(0),
+  },
+  (t) => ({
+    docIdx: index("kb_chunks_document_id_idx").on(t.documentId),
+    // GIN index for the FTS query in searchKb — expression must match its WHERE clause exactly.
+    ftsIdx: index("kb_chunks_fts_idx").using(
+      "gin",
+      sql`to_tsvector('english', ${t.heading} || ' ' || ${t.content})`,
+    ),
+  }),
+);
 
 export const conversations = pgTable("conversations", {
   id: serial("id").primaryKey(),
@@ -35,16 +48,22 @@ export const conversations = pgTable("conversations", {
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
-export const messages = pgTable("messages", {
-  id: serial("id").primaryKey(),
-  conversationId: integer("conversation_id")
-    .notNull()
-    .references(() => conversations.id, { onDelete: "cascade" }),
-  author: text("author").notNull(), // user | bot
-  content: text("content").notNull(),
-  meta: jsonb("meta").$type<Record<string, unknown>>(),
-  createdAt: timestamp("created_at").defaultNow().notNull(),
-});
+export const messages = pgTable(
+  "messages",
+  {
+    id: serial("id").primaryKey(),
+    conversationId: integer("conversation_id")
+      .notNull()
+      .references(() => conversations.id, { onDelete: "cascade" }),
+    author: text("author").notNull(), // user | bot
+    content: text("content").notNull(),
+    meta: jsonb("meta").$type<Record<string, unknown>>(),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  (t) => ({
+    convIdx: index("messages_conversation_id_idx").on(t.conversationId),
+  }),
+);
 
 export const incidents = pgTable("incidents", {
   id: serial("id").primaryKey(),
