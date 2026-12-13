@@ -1,5 +1,5 @@
 import { db } from "@/db";
-import { evalCases, incidents, kbDocuments } from "@/db/schema";
+import { evalCases, incidents } from "@/db/schema";
 import { sql } from "drizzle-orm";
 import { ingestDocument } from "./kb";
 
@@ -253,9 +253,4 @@ async function doSeed() {
       });
     }
   });
-}
-
-export async function kbCount() {
-  const rows = await db.select({ id: kbDocuments.id }).from(kbDocuments);
-  return rows.length;
 }

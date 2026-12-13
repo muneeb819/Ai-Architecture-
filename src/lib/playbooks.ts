@@ -413,7 +413,7 @@ const APPROVAL_RULES: { re: RegExp; label: string }[] = [
 ];
 
 const SECRET_RE =
-  /(sk-[A-Za-z0-9_-]{16,}|\b[a-f0-9]{40}\b|(?:DEEPGRAM_API_KEY|AMI_SECRET|VICI_API_PASS|ADMIN_PASSWORD|[A-Z_]*(?:TOKEN|SECRET|PASSWORD|API_KEY))\s*[=:]\s*['"]?[^\s'"]{6,})/g;
+  /(sk-[A-Za-z0-9_-]{16,}|AKIA[0-9A-Z]{16}|\b[a-f0-9]{40}\b|eyJ[A-Za-z0-9_-]{8,}\.eyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}|(?:DEEPGRAM_API_KEY|AMI_SECRET|VICI_API_PASS|ADMIN_PASSWORD|[A-Z_]*(?:TOKEN|SECRET|PASSWORD|API_KEY))\s*[=:]\s*['"]?[^\s'"]{6,})/g;
 
 export function redactSecrets(text: string): { text: string; found: boolean } {
   let found = false;

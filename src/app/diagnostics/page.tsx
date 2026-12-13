@@ -14,12 +14,7 @@ type Finding = {
 };
 type Issue = { level: "error" | "warn" | "ok"; key: string; message: string };
 
-const sevColor: Record<string, string> = {
-  critical: "bg-rose-500/20 text-rose-300",
-  high: "bg-orange-500/20 text-orange-300",
-  medium: "bg-amber-500/20 text-amber-300",
-  low: "bg-sky-500/20 text-sky-300",
-};
+import { sevColor } from "@/lib/severity";
 
 const CHECKLIST = [
   "Node 22.5+ installed (node -v)",
@@ -141,7 +136,7 @@ export default function Diagnostics() {
             placeholder={
               tab === "logs"
                 ? "Paste console / systemd / Asterisk logs or an error message…\n\nExample: Error: listen EADDRINUSE: address already in use 0.0.0.0:9092"
-                : "Paste your .env (values never leave this server and are not stored)…\n\nADMIN_PASSWORD=short\nDEEPGRAM_API_KEY=\nBRIDGE_BIND_HOST=0.0.0.0"
+                : "Paste your .env (analysed on the server, never persisted — avoid live production secrets)…\n\nADMIN_PASSWORD=short\nDEEPGRAM_API_KEY=\nBRIDGE_BIND_HOST=0.0.0.0"
             }
             className="w-full rounded-lg border border-slate-700 bg-slate-950 p-3 font-mono text-xs outline-none focus:border-cyan-400"
           />

@@ -151,7 +151,7 @@ export async function searchKb(query: string, limit = 4): Promise<Hit[]> {
       ) as rank
     from kb_chunks c
     join kb_documents d on d.id = c.document_id
-    where (to_tsvector('english', c.heading) || to_tsvector('english', c.content)) @@ to_tsquery('english', ${tsq})
+    where to_tsvector('english', c.heading || ' ' || c.content) @@ to_tsquery('english', ${tsq})
     order by rank desc
     limit 16
   `);

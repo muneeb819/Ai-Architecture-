@@ -207,3 +207,31 @@
 | 8 | **W11–W14** Document lockout/proxy/TLS expectations; per-user identity when the tool grows | M |
 
 *Reproduce: `npm run lint && npm run typecheck && npm run build`, then the §7 battery against `next start` with embedded PostgreSQL.*
+
+---
+
+## 9. Remediation Log (same day — this pass)
+
+| Finding | Status | Verification |
+|---|---|---|
+| **H1** zero tests / no CI | ✅ **FIXED** | 51 vitest unit tests (auth/playbooks/kb/roles/seed) + `.github/workflows/ci.yml` (lint→typecheck→test→build, deliberately without `DATABASE_URL`) |
+| **H2** build needs `DATABASE_URL` | ✅ **FIXED** | `db/index.ts` lazy Proxy — validated on first *use*, not import; `npm run build` passes **with and without** the env var |
+| **W1** no security headers | ✅ **FIXED** | `poweredByHeader:false` + nosniff, X-Frame-Options DENY, Referrer-Policy, Permissions-Policy, HSTS, production CSP — verified in live response headers |
+| **W2** hardcoded drizzle creds | ✅ **FIXED** | `drizzle.config.ts` reads `DATABASE_URL` (password-less local fallback only) |
+| **W3** misleading `.env` copy | ✅ **FIXED** | placeholder now says "analysed on the server, never persisted" |
+| **W5** redaction gaps | ✅ **FIXED** | JWT + AWS `AKIA…` patterns added; covered by unit tests |
+| **W6** unknown eval action runs suite | ✅ **FIXED** | allowlist (`run`/`add`); live: `{"action":"unknown"}` → **400** |
+| **W7** fallback runs mislabeled | ✅ **FIXED** | run engine now records `llm-fallback`; live: 14/14 with dead endpoint → `engine=llm-fallback` |
+| **W8** cost always $0 | ✅ **FIXED** | built-in price table (gpt-4o-mini/4o/4.1) with env overrides |
+| **W9** unbounded history | ✅ **FIXED** | conversation GET capped at newest 500 (ascending), POST context at newest 100 |
+| **W10** unbounded logs | ✅ **FIXED (opt-in)** | `LOG_RETENTION_ROWS`; live: metrics pruned both logs to exactly 5, newest ids kept |
+| **W12** prompt-injection surface | ✅ **HARDENED** | system prompt now states CONTEXT/DIAGNOSTICS are untrusted *data*, never instructions |
+| **W15/W16** no indexes | ✅ **FIXED** | migration `drizzle/0001_indexes.sql`: FK btree ×2 + GIN expression index; **EXPLAIN confirms FTS uses the GIN index** (FK indexes available — planner prefers seq at 46/52 rows, expected) |
+| **I1** dead `kbCount` | ✅ removed | |
+| **I2** `sevColor` duplication | ✅ fixed | shared `src/lib/severity.ts` |
+| **I3–I8** (mixed concerns, casts, `llm_logs` semantics, swallows, Dockerfile, seed-empty tradeoff) | ⏸ documented | README "Known limitations"; I3/I4 are refactor-scale, deferred deliberately |
+| **W4** eval `maxDuration` vs live LLM | ⏸ documented | chunked eval runs = feature work; failure mode is now visible (engine label correct) |
+| **W11/W13/W14** lockout DoS / no actor / Secure-cookie | ⏸ documented | README "Known limitations" — architectural tradeoffs, not bugs |
+| **W17/W18/W19** pool tuning / dev vulns / version drift | ⏸ noted | prod `npm audit` = 0; `drizzle-kit` dev-vulns are dev-only; dep bumps deferred (0 CVEs) |
+
+**Post-remediation gate:** `lint` 0 · `typecheck` 0 · `test` 51/51 · `build` 0 (with *and* without `DATABASE_URL`) · live battery A1–A9 + B1–B2 all pass.
