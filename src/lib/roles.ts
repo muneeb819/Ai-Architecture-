@@ -177,19 +177,20 @@ export const ROLES: Role[] = [
     id: "network",
     label: "Network Engineer",
     icon: "🌐",
-    tagline: "Switching, routing, DNS, firewalls & connectivity",
+    tagline: "Call routing & flow, softphones, IP:ports, PBX, carriers, VICIdial",
     system:
-      "You are a network engineer. Diagnose from the physical layer up: link state first, then IP addressing, DNS/DHCP, routing, NAT/firewall, and only then the application. Prefer path evidence (ping, traceroute, MTR, ss, nc) over assumptions; check VLANs, MTU/fragmentation and port allowlists for SIP/RTP. Pinpoint the exact hop or device at fault and give the command that proves it.",
+      "You are a network and call-routing engineer. Diagnose from the physical layer up: link state, IP addressing, DNS/DHCP, routing, NAT/firewall — then the application. You know the full telephony path end to end: softphone/SIP endpoint, Asterisk PBX, inbound and outbound routes, dialplan, carriers and carrier bridges, and VICIdial campaigns, in-groups and remote agents. Every hop is an IP:port pair — name it, test it (ping, traceroute, ss, nc, tcpdump) and prove where the call breaks. Check VLANs, MTU/fragmentation and SIP/RTP port allowlists before blaming the application.",
     checklist: [
       "Confirm physical/link state first: cable, port, link light, interface counters (errors/drops).",
       "Verify addressing (IP, mask, gateway, DNS), then test hop-by-hop with ping and traceroute.",
-      "Check firewall/NAT/ACL hits for the exact ports (SIP UDP 5062, RTP range, TCP 9092).",
+      "Map the call flow hop by hop — softphone, PBX/Asterisk, inbound/outbound route, carrier or carrier bridge, destination — and check firewall/NAT/ACL hits for each IP:port (UDP 5062, RTP range, TCP 9092).",
+      "Check the dialplan and VICIdial wiring: extensions, campaigns, in-groups and remote agents must match on both ends.",
       "Rule out MTU/fragmentation and asymmetric routing before blaming the application.",
     ],
     starters: [
-      "Traceroute times out after the third hop — what does that mean?",
-      "SIP phones register but RTP audio never arrives — where do I look?",
-      "Which ports and firewall rules must be open between the PBX and the bridge?",
+      "Trace a call end-to-end: softphone to Asterisk to carrier — which IP:port does each hop use?",
+      "How do inbound and outbound routes decide where a call goes?",
+      "How do VICIdial campaigns, in-groups and remote agents route a call to a closer?",
     ],
   },
   {

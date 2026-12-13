@@ -28,4 +28,13 @@ describe("seed data integrity", () => {
     expect(guardian.length).toBeGreaterThanOrEqual(2);
     for (const g of guardian) expect(g.mustInclude.toLowerCase()).toContain("cannot help");
   });
+
+  it("includes the call-routing handbook covering the network role's domain", () => {
+    const doc = SEED_DOCS.find((d) => d.title.includes("Call Routing"));
+    expect(doc).toBeDefined();
+    const c = doc!.content.toLowerCase();
+    for (const topic of ["softphone", "dialplan", "carrier", "in-group", "campaign", "remote agent", "asterisk", "inbound route"]) {
+      expect(c).toContain(topic);
+    }
+  });
 });

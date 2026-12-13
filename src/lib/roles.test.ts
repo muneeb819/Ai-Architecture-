@@ -35,6 +35,6 @@ describe("RoleId type coverage", () => {
     for (const e of SEED_EVALS) {
       expect(ROLES.some((r) => r.id === e.role)).toBe(true);
     }
-    expect(SEED_EVALS.length).toBe(16); // pin the golden suite size
+    expect(SEED_EVALS.length).toBe(17); // pin the golden suite size
   });
 });
