@@ -7,7 +7,7 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: "Atlas - Engineering Copilot for Voice Agent Console",
   description:
-    "AI engineer, troubleshooter, tester, guardian and operator for the Voice Agent Console / VICIdial bridge.",
+    "Ten specialist roles - architect, troubleshooter, VoIP/PBX technician, network & call-routing engineer, front-desk support, guardian, tester, operator, full-stack and AI - for the Voice Agent Console / VICIdial bridge.",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {

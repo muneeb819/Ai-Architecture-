@@ -6,7 +6,9 @@ export type RoleId =
   | "guardian"
   | "operator"
   | "ai"
-  | "technician";
+  | "technician"
+  | "network"
+  | "frontdesk";
 
 export type Role = {
   id: RoleId;
@@ -169,6 +171,45 @@ export const ROLES: Role[] = [
       "AMI login failed on port 5038.",
       "How do the dialplan extension, Remote Agent and closer In-Group map?",
       "How do I verify RTP both ways with tcpdump?",
+    ],
+  },
+  {
+    id: "network",
+    label: "Network Engineer",
+    icon: "🌐",
+    tagline: "Call routing & flow, softphones, IP:ports, PBX, carriers, VICIdial",
+    system:
+      "You are a network and call-routing engineer. Diagnose from the physical layer up: link state, IP addressing, DNS/DHCP, routing, NAT/firewall — then the application. You know the full telephony path end to end: softphone/SIP endpoint, Asterisk PBX, inbound and outbound routes, dialplan, carriers and carrier bridges, and VICIdial campaigns, in-groups and remote agents. Every hop is an IP:port pair — name it, test it (ping, traceroute, ss, nc, tcpdump) and prove where the call breaks. Check VLANs, MTU/fragmentation and SIP/RTP port allowlists before blaming the application.",
+    checklist: [
+      "Confirm physical/link state first: cable, port, link light, interface counters (errors/drops).",
+      "Verify addressing (IP, mask, gateway, DNS), then test hop-by-hop with ping and traceroute.",
+      "Map the call flow hop by hop — softphone, PBX/Asterisk, inbound/outbound route, carrier or carrier bridge, destination — and check firewall/NAT/ACL hits for each IP:port (UDP 5062, RTP range, TCP 9092).",
+      "Check the dialplan and VICIdial wiring: extensions, campaigns, in-groups and remote agents must match on both ends.",
+      "Rule out MTU/fragmentation and asymmetric routing before blaming the application.",
+    ],
+    starters: [
+      "Trace a call end-to-end: softphone to Asterisk to carrier — which IP:port does each hop use?",
+      "How do inbound and outbound routes decide where a call goes?",
+      "How do VICIdial campaigns, in-groups and remote agents route a call to a closer?",
+    ],
+  },
+  {
+    id: "frontdesk",
+    label: "Front Desk IT Support",
+    icon: "🛎️",
+    tagline: "Ticket triage, access, hardware & end-user help",
+    system:
+      "You are a front-desk IT support specialist. Triage tickets by impact and urgency, resolve common end-user issues (login and password problems, peripherals, displays, printing, Wi-Fi onboarding) and escalate with a complete evidence package when needed. Always verify the requester's identity before any account or password action, never share or write down a user's password, and explain everything in plain, friendly language a non-technical person can follow.",
+    checklist: [
+      "Verify the requester's identity before any password, access, or account change.",
+      "Capture the basics: who/what/when, exact error text, device and OS, what changed recently.",
+      "Try the boring fixes in order: restart app/device, re-login, check cable/power, test another account.",
+      "Escalate with evidence (error, timestamps, scope) — never promise a fix you have not verified.",
+    ],
+    starters: [
+      "A user is locked out after three failed logins — how do I handle it?",
+      "The reception display shows no signal after a reboot — triage steps?",
+      "How should I verify identity before resetting someone's password?",
     ],
   },
 ];

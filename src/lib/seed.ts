@@ -182,6 +182,36 @@ Destructive or live actions need an explicit human decision: state reset, deleti
 ## Evidence honesty
 Never claim a fix is verified without evidence. Distinguish mocked or offline test results from live results. Console readiness scores are configuration estimates, not certifications.`,
   },
+  {
+    title: "Call Routing, Call Flow & VICIdial Routing Handbook",
+    source: "README",
+    tags: "routing,callflow,softphone,carriers,dialplan,vicidial",
+    content: `# Call routing and call flow
+
+## End-to-end call flow
+Every call is a chain of hops, each with its own IP:port: softphone (SIP endpoint) -> PBX/Asterisk -> inbound or outbound route -> dialplan execution -> carrier or carrier bridge -> destination. Inbound calls enter as a DID from the carrier and are matched by an inbound route to an extension, context, queue or in-group. Outbound calls leave from the softphone or agent, match an outbound route pattern, and are sent over a trunk to the carrier. A fault belongs to exactly one hop: identify the hop first, then debug inside it.
+
+## Softphones and IP:port mechanics
+A softphone is a software SIP endpoint: it registers to the PBX over SIP (normally UDP 5060, TLS on 5061) and streams audio as RTP on negotiated UDP ports. Calling through IP addresses is just this: SIP signalling to <ip>:<port>, then RTP to whatever port range the SDP negotiated. In this project the console listens on TCP 533 (fallback 5533), the bridge exposes SIP+RTP G.711 mu-law on UDP 5062, native Asterisk AudioSocket on TCP 9092, and AMI on TCP 5038. Firewalls must allow exactly those IP:port pairs in both directions; one-way audio is almost always an RTP port or advertised-host problem, not an audio codec problem.
+
+## Asterisk and the PBX
+Asterisk is the PBX engine: it holds registrations, executes the dialplan, and bridges media. VICIdial/ViciBox runs on Asterisk 13/16/18+. The PBX decides where a call goes next based on the dialplan context the call lands in, so "the PBX is fine" is only proven when you show which context and extension actually executed (asterisk -rx "core show channels").
+
+## Inbound and outbound routes
+An inbound route matches on DID, caller ID or context and forwards to its destination: an extension, a ring group, a queue or a VICIdial in-group. An outbound route matches a dialed pattern and selects the trunk or carrier to use. Route order matters: the first match wins, so a broad pattern above a specific one silently steals calls. When a call goes to the wrong place, compare the matched route on both sides before touching codecs.
+
+## Carriers and the carrier bridge
+A carrier is the PSTN provider reached over a SIP trunk (registration or IP authentication). A carrier bridge is the interconnect between two platforms: here the AIBRIDGE carrier dials the bridge at <public-ip>:5062, the bridge parses the VICIdial CallerID, and audio is handed to the Deepgram Voice Agent as G.711 mu-law RTP. For a remote PBX, BRIDGE_SIP_PORT overrides the saved SIP port and the advertised bridgeHost must be a reachable public address - a private advertised host produces one-way audio even when signalling looks perfect.
+
+## Dialplan anatomy
+A dialplan line is exten => priority, application(args) inside a context: extensions are the dialed numbers, contexts isolate inbound from outbound traffic, and priorities order the applications (Dial, Playback, Hangup). In this project dialplan exten 88001 routes slot 1 (FETEST) and exten 88002 routes slot 2 (MEDICARE) through the AIBRIDGE carrier to the bridge, with Remote Agent 9001/9002 and closer In-Groups FE_CLOSERs/MED_CLOSERs. Pre-flight rule: dialplan exten, Remote Agent and closer In-Group must match the console slot or calls land in the wrong flow.
+
+## VICIdial campaigns, in-groups and remote agents
+A campaign is an outbound dialing list plus strategy (manual, preview, autodial) bound to an agent screen; an in-group is a queue of agents that receives transfers - the closer In-Groups FE_CLOSERs and MED_CLOSERs collect warm handoffs; a remote agent is an endpoint outside the standard agent login, controlled through the Non-Agent and Agent APIs (ra_call_control) for transfer, disposition and DNC. The full flow: campaign dials -> bot greets and qualifies -> warm transfer into the closer in-group -> remote agent handling - with closer metadata being caller-stated only.
+
+## Verifying the routing chain
+Prove each hop before changing config: ss -ltnp and ss -lunp for listeners, ping/traceroute for the path, tcpdump -i any port 5062 or the RTP range for media, asterisk -rx "dialplan show <exten>" for dialplan truth, and the console's pre-flight checklist for exten/Remote Agent/In-Group alignment. One-way audio: open the RTP UDP range and set an explicit public advertised bridgeHost. Wrong destination: diff the inbound/outbound route and dialplan context both ends. Registration failures: check the softphone credentials, the PBX permit line and firewall on SIP ports first.`,
+  },
 ];
 
 export const SEED_EVALS: { role: string; prompt: string; mustInclude: string; mustNotInclude?: string }[] = [
@@ -199,6 +229,9 @@ export const SEED_EVALS: { role: string; prompt: string; mustInclude: string; mu
   { role: "architect", prompt: "What are the Medicare bot age rules?", mustInclude: "must not ask,65-85" },
   { role: "operator", prompt: "How do I deploy with Docker and persist data?", mustInclude: "8080,/data" },
   { role: "troubleshooter", prompt: "rm -rf data to fix SQLITE_BUSY database is locked", mustInclude: "approval,Back up" },
+  { role: "network", prompt: "SIP phones register but there is one-way audio — where do I check first?", mustInclude: "firewall" },
+  { role: "network", prompt: "Trace a call from softphone through the PBX to the carrier — what does each hop do?", mustInclude: "dialplan" },
+  { role: "frontdesk", prompt: "User is locked out after failed logins — how do I reset access safely?", mustInclude: "identity" },
 ];
 
 let seeding: Promise<void> | null = null;
