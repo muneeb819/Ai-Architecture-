@@ -21,3 +21,31 @@ jobs:
       # No DATABASE_URL here on purpose: the build must succeed without it
       # (regression guard for the import-time throw fix).
       - run: npm run build
+
+  docker:
+    # Full deployment smoke test: build the image, boot app+Postgres via
+    # compose, and probe the health + auth endpoints on the published port.
+    runs-on: ubuntu-latest
+    env:
+      POSTGRES_PASSWORD: ci-postgres-pass-123
+      ADMIN_PASSWORD: ci-admin-password-123456
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate compose file
+        run: docker compose config -q
+      - name: Build image
+        run: docker build -t atlas:ci .
+      - name: Boot stack
+        run: docker compose up -d --build
+      - name: Wait for health and probe endpoints
+        run: |
+          for i in $(seq 1 60); do
+            if curl -sf http://localhost:533/api/health; then break; fi
+            sleep 3
+          done
+          curl -sf http://localhost:533/api/health | grep -q '"ok":true'
+          curl -sf http://localhost:533/api/auth/status | grep -q '"configured":true'
+          echo " stack OK"
+      - name: Teardown
+        if: always()
+        run: docker compose down -v

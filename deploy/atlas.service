@@ -1,0 +1,26 @@
+[Unit]
+Description=Atlas - Engineering Copilot (Voice Agent Console troubleshooter)
+After=network.target postgresql.service
+
+[Service]
+Type=simple
+User=atlas
+Group=atlas
+WorkingDirectory=/opt/atlas
+EnvironmentFile=/opt/atlas/.env
+Environment=NODE_ENV=production
+# Non-root binding of privileged host port 533:
+AmbientCapabilities=CAP_NET_BIND_SERVICE
+CapabilityBoundingSet=CAP_NET_BIND_SERVICE
+NoNewPrivileges=true
+ExecStart=/usr/bin/node node_modules/next/dist/bin/next start -p 533 -H 0.0.0.0
+Restart=always
+RestartSec=5
+# Hardening
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/opt/atlas
+
+[Install]
+WantedBy=multi-user.target

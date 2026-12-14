@@ -9,6 +9,17 @@ a deterministic engine answers without any API key.
 Originally shipped as `comprehensive-ai-software-architect.zip`; the source tree in this
 repository is the audited and patched version (see `AUDIT.md`).
 
+## Deployment
+
+One command on any Linux host (app + PostgreSQL, published on **port 533**):
+
+```bash
+docker compose up -d --build
+```
+
+Full runbook — including the target `http://54.79.152.235:533`, firewall/security-group
+steps, backups and troubleshooting — see **[DEPLOY.md](DEPLOY.md)**.
+
 ## Quick start
 
 ```bash
