@@ -1,0 +1,16 @@
+node_modules
+.next
+.git
+.github
+*.tsbuildinfo
+next-env.d.ts
+AUDIT.md
+AUDIT-2.md
+DEPLOY.md
+comprehensive-ai-software-architect.zip
+drizzle
+deploy
+Dockerfile
+docker-compose.yml
+.env
+.env.*
